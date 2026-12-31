@@ -1,6 +1,6 @@
 {
   "name": "kira-note-plus-plus",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "author": "mpsdo",
   "description": "Kira Note++ — Editor estilo Notepad++ com animacao de escrita anime, borrachinha animada e suporte completo a codigo",
   "main": "electron/main.cjs",
@@ -35,7 +35,7 @@
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "KiraNote++-Setup-${version}.exe"
+      "artifactName": "KiraNote-Setup.exe"
     },
     "nsis": {
       "oneClick": false,
@@ -68,6 +68,7 @@
         }
       ],
       "category": "Utility;TextEditor;Development;",
+      "artifactName": "KiraNote-Linux.${ext}",
       "icon": "assets/icon.png",
       "maintainer": "Kira Note++",
       "desktop": {
