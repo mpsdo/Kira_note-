@@ -19,8 +19,8 @@ import { CinemaStage } from './components/CinemaStage';
 import { StatusBar } from './components/StatusBar';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { SmartListBar } from './components/SmartListBar';
-import { LofiGirlPlayer } from './components/LofiGirlPlayer';
 import { computeTaskStats } from './extensions/smartLists';
+import { MUSIC_TRACKS } from './audio/soundEngine';
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'kiranote-paper',
@@ -36,7 +36,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   sfxEnabled: true,
   sfxVolume: 0.65,
   musicEnabled: false,
-  musicTrack: 'kira-suspense',
+  musicTrack: 'lofi-study',
   musicVolume: 0.42,
   autoSaveSession: true,
   eraserCrumbs: true,
@@ -283,7 +283,12 @@ export default function App() {
           if (d.settings) {
             const loadedSettings = { ...DEFAULT_SETTINGS, ...d.settings };
             if (!loadedSettings.fontFamily) loadedSettings.fontFamily = DEFAULT_SETTINGS.fontFamily;
-            if (!loadedSettings.musicTrack) loadedSettings.musicTrack = DEFAULT_SETTINGS.musicTrack;
+            if (
+              !loadedSettings.musicTrack ||
+              !MUSIC_TRACKS.some((t) => t.id === loadedSettings.musicTrack)
+            ) {
+              loadedSettings.musicTrack = DEFAULT_SETTINGS.musicTrack;
+            }
             setSettings(loadedSettings);
           }
           if (Array.isArray(d.recentFiles)) setRecentFiles(d.recentFiles);
@@ -342,7 +347,12 @@ export default function App() {
             if (d.settings) {
             const loadedSettings = { ...DEFAULT_SETTINGS, ...d.settings };
             if (!loadedSettings.fontFamily) loadedSettings.fontFamily = DEFAULT_SETTINGS.fontFamily;
-            if (!loadedSettings.musicTrack) loadedSettings.musicTrack = DEFAULT_SETTINGS.musicTrack;
+            if (
+              !loadedSettings.musicTrack ||
+              !MUSIC_TRACKS.some((t) => t.id === loadedSettings.musicTrack)
+            ) {
+              loadedSettings.musicTrack = DEFAULT_SETTINGS.musicTrack;
+            }
             setSettings(loadedSettings);
           }
             if (Array.isArray(d.tabs) && d.tabs.length > 0) {
@@ -982,12 +992,6 @@ export default function App() {
                   handMode: settings.handMode === 'both' ? 'cursor' : 'off',
                 })
               }
-            />
-
-            <LofiGirlPlayer
-              active={settings.musicEnabled && settings.musicTrack === 'lofi-girl-live'}
-              volume={settings.musicVolume}
-              onStop={() => updateSettings({ musicEnabled: false })}
             />
 
             {toast && <div className="dn-toast">{toast}</div>}

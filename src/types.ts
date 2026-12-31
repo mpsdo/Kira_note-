@@ -5,11 +5,11 @@ export type HandDisplayMode = 'cursor' | 'cinema' | 'both' | 'off';
 export type DramaLevel = 'subtle' | 'normal' | 'kira-max';
 
 export type MusicTrackId =
+  | 'lofi-study'
+  | 'light-guitar'
+  | 'study-rain'
   | 'kira-suspense'
-  | 'lofi-rain'
-  | 'synthwave-code'
-  | 'piano-nocturne'
-  | 'lofi-girl-live';
+  | 'synthwave-code';
 
 export type LanguageId =
   | 'plaintext'
