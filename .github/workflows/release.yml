@@ -23,7 +23,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kira-note-windows
-          path: release/*.exe
+          path: release/KiraNote-Setup.exe
 
   build-linux:
     runs-on: ubuntu-latest
@@ -39,12 +39,12 @@ jobs:
         with:
           name: kira-note-linux
           path: |
-            release/*.AppImage
-            release/*.deb
+            release/KiraNote-Linux.AppImage
+            release/KiraNote-Linux.deb
 
   publish-release:
     needs: [build-windows, build-linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build-windows.result == 'success' || needs.build-linux.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -53,5 +53,8 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          name: Kira Note++ ${{ github.ref_name }}
+          make_latest: true
           generate_release_notes: true
           files: artifacts/*

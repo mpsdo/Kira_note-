@@ -1,7 +1,8 @@
 {
   "name": "kira-note-plus-plus",
-  "version": "1.0.2",
-  "author": "mpsdo",
+  "version": "1.0.3",
+  "author": "mpsdo <mpsdo@yahoo.com.br>",
+  "homepage": "https://github.com/mpsdo/Kira_note-",
   "description": "Kira Note++ — Editor estilo Notepad++ com animacao de escrita anime, borrachinha animada e suporte completo a codigo",
   "main": "electron/main.cjs",
   "scripts": {
@@ -70,7 +71,7 @@
       "category": "Utility;TextEditor;Development;",
       "artifactName": "KiraNote-Linux.${ext}",
       "icon": "assets/icon.png",
-      "maintainer": "Kira Note++",
+      "maintainer": "mpsdo <mpsdo@yahoo.com.br>",
       "desktop": {
         "entry": {
           "Name": "Kira Note++",
