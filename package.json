@@ -2,6 +2,7 @@
   "name": "kira-note-plus-plus",
   "version": "1.0.5",
   "author": "mpsdo <mpsdo@yahoo.com.br>",
+  "license": "MIT",
   "homepage": "https://github.com/mpsdo/Kira_note-",
   "description": "Kira Note++ — Editor estilo Notepad++ com animacao de escrita anime, borrachinha animada e suporte completo a codigo",
   "main": "electron/main.cjs",

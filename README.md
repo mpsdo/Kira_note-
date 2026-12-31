@@ -19,6 +19,7 @@
 [![Última Release](https://img.shields.io/github/v/release/mpsdo/Kira_note-?style=flat-square&color=d92638&label=vers%C3%A3o)](https://github.com/mpsdo/Kira_note-/releases/latest)
 [![Build Windows + Linux](https://img.shields.io/github/actions/workflow/status/mpsdo/Kira_note-/release.yml?style=flat-square&label=build)](https://github.com/mpsdo/Kira_note-/actions)
 [![Downloads](https://img.shields.io/github/downloads/mpsdo/Kira_note-/total?style=flat-square&color=2563eb&label=downloads)](https://github.com/mpsdo/Kira_note-/releases)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square)](LICENSE)
 
 </div>
 
@@ -126,3 +127,12 @@ chmod +x instalar-linux.sh
 | `Ctrl+B` | Mostrar / Ocultar Explorador de Pastas |
 | `Alt+Z` | Quebra de linha automática (Word Wrap) |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Aumentar / Diminuir / Resetar zoom da fonte |
+
+---
+
+## Créditos & Licença
+
+- **Ideia original e autoria do projeto:** [**mpsdo**](https://github.com/mpsdo)
+- **Licença:** Distribuído sob a [**Licença MIT**](LICENSE) (`Copyright © 2026 mpsdo`).
+
+Este programa é **100% livre e open-source** — qualquer pessoa pode baixar, usar, estudar, modificar e redistribuir à vontade, **desde que mantenha os créditos originais da ideia e o aviso de direitos autorais de [@mpsdo](https://github.com/mpsdo)** em todas as cópias ou versões modificadas.
