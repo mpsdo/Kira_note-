@@ -1,6 +1,6 @@
 {
   "name": "kira-note-plus-plus",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "mpsdo <mpsdo@yahoo.com.br>",
   "homepage": "https://github.com/mpsdo/Kira_note-",
   "description": "Kira Note++ — Editor estilo Notepad++ com animacao de escrita anime, borrachinha animada e suporte completo a codigo",
@@ -11,8 +11,8 @@
     "build:web": "tsc --noEmit && vite build",
     "start": "npm run build:web && electron .",
     "electron": "electron .",
-    "dist:win": "npm run build:web && electron-builder --win",
-    "dist:linux": "npm run build:web && electron-builder --linux",
+    "dist:win": "npm run build:web && electron-builder --win --publish never",
+    "dist:linux": "npm run build:web && electron-builder --linux --publish never",
     "dist:dir": "npm run build:web && electron-builder --dir"
   },
   "build": {
