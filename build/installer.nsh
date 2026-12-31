@@ -50,8 +50,29 @@ Var CreateDesktopShortcutState
   ${EndIf}
 !macroend
 
-!endif
+!else
+
+!macro customUnWelcomePage
+  !define MUI_WELCOMEPAGE_TITLE "Desinstalar o Kira Note++"
+  !define MUI_WELCOMEPAGE_TEXT "Este assistente vai remover completamente o Kira Note++ do seu computador, incluindo:$\r$\n  - Todos os arquivos do programa$\r$\n  - Atalhos da Area de Trabalho e Menu Iniciar$\r$\n  - Cache, configuracoes e registros do Windows$\r$\n$\r$\nSuas notas pessoais em Documentos\KiraNote++ so serao apagadas se voce confirmar durante a desinstalacao.$\r$\n$\r$\nClique em Avancar para continuar."
+  !insertmacro MUI_UNPAGE_WELCOME
+!macroend
 
 !macro customUnInstall
+  # Remove atalho da Area de Trabalho (inclusive se fixado)
+  WinShell::UninstShortcut "$DESKTOP\Kira Note++.lnk"
   Delete "$DESKTOP\Kira Note++.lnk"
+
+  # Remove cache local/updater do aplicativo
+  RMDir /r "$LOCALAPPDATA\kira-note-plus-plus-updater"
+  RMDir /r "$LOCALAPPDATA\Programs\kira-note-plus-plus"
+
+  # Pergunta opcionalmente sobre as notas pessoais em Documentos\KiraNote++
+  ${IfNot} ${Silent}
+    IfFileExists "$DOCUMENTS\KiraNote++\*.*" 0 +3
+      MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Deseja tambem apagar suas notas pessoais salvas na pasta Documentos\KiraNote++?$\r$\n$\r$\n(Escolha NAO para manter seus arquivos .txt e codigos intactos.)" IDNO +2
+      RMDir /r "$DOCUMENTS\KiraNote++"
+  ${EndIf}
 !macroend
+
+!endif

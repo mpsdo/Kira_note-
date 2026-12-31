@@ -43,6 +43,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": false,
       "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": true,
       "shortcutName": "Kira Note++",
       "installerLanguages": ["pt_BR"],
       "language": "1046",

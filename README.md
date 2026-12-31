@@ -31,7 +31,8 @@
 1. Baixe o instalador `KiraNote++-Setup-1.0.0.exe` na aba **[Releases](https://github.com/mpsdo/Kira_note-/releases)** (ou gere localmente com `npm run dist:win` — o arquivo aparecerá na pasta `release/`).
 2. Execute o `KiraNote++-Setup-1.0.0.exe`.
 3. O assistente temático do **Kira Note++** permite escolher a pasta de instalação e **pergunta se você deseja criar um atalho na Área de Trabalho (Desktop)** antes de instalar.
-4. Ao finalizar, o Kira Note++ já abre pronto para uso (com desinstalador padrão incluso no Painel de Controle do Windows).
+4. Ao finalizar, o Kira Note++ já abre pronto para uso.
+5. **Desinstalação limpa:** pelo *Painel de Controle* ou *Configurações → Aplicativos* do Windows, o desinstalador remove automaticamente todos os arquivos do programa, atalhos (Área de Trabalho e Menu Iniciar), cache/AppData e chaves de registro — e ainda pergunta se você deseja manter ou apagar suas notas pessoais de `Documentos\KiraNote++`.
 
 ### Opção 2 — Executar direto pelo código-fonte (Windows)
 ```powershell
@@ -82,6 +83,17 @@ Baixe na aba **[Releases](https://github.com/mpsdo/Kira_note-/releases)** ou ger
 chmod +x iniciar-kira-note.sh
 ./iniciar-kira-note.sh
 ```
+
+### Desinstalar no Linux
+- Se instalou via `./instalar-linux.sh`:
+  ```bash
+  chmod +x desinstalar-linux.sh
+  ./desinstalar-linux.sh
+  ```
+- Se instalou via pacote `.deb`:
+  ```bash
+  sudo apt remove --purge kira-note-plus-plus
+  ```
 
 ---
 
