@@ -45,6 +45,11 @@ curl -fsSL https://raw.githubusercontent.com/mpsdo/Kira_note-/main/scripts/insta
   - Uma mão ilustrada em estilo anime com caneta acompanha o cursor exato enquanto você digita, com respingos de tinta, contador de WPM/Combo e linhas de velocidade de mangá.
   - Ao apertar `Backspace`, `Delete` ou `Ctrl+X`, a mão troca instantaneamente para uma **borrachinha escolar animada**, esfrega o papel e solta **farelos de borracha** com gravidade.
   - **Palco Cinema opcional:** janelinha flutuante com close dramático da folha pautada.
+- **Listas Inteligentes em qualquer `.txt` ou `.md`:**
+  - Reconhece automaticamente `( ) -> item`, `( ) item`, `[ ] item`, `- [ ] item`, `1. item` e `- item`.
+  - **Enter inteligente:** continua a lista automaticamente (e encerra ao apertar Enter em linha vazia); `Tab` / `Shift+Tab` cria sub-tarefas.
+  - **Clique para concluir + Caneta Riscando:** caixinhas clicáveis direto na folha (ou `Ctrl+Enter`) — ao concluir, a **mão animada risca o item em tinta vermelha** com som de risco de caneta!
+  - **Barra de progresso automática:** mostra o percentual concluído, botão **"+ Tarefa"** e **"Pendentes no topo"** para ordenar automaticamente, além de tags coloridas (`!urgente`, `#tag`, `@2027`).
 - **Editor Completo estilo Notepad++:**
   - Salve e abra arquivos reais no disco (`.txt`, `.md`, `.js`, `.ts`, `.py`, `.html`, `.css`, `.json`, `.cpp`, `.java`, `.sql`, `.rs`, `.php`, `.xml`, `.yaml` e mais).
   - Múltiplas abas com restauração automática de sessão (mesmo rascunhos não salvos).
@@ -119,6 +124,9 @@ chmod +x instalar-linux.sh
 
 | Atalho | Ação |
 | --- | --- |
+| `Ctrl+Enter` | Concluir/riscar tarefa (ou transformar linha em tarefa) |
+| `Ctrl+Shift+L` | Converter seleção em lista inteligente |
+| `Alt+↑` / `Alt+↓` | Mover item da lista para cima / para baixo |
 | `Ctrl+N` | Nova aba |
 | `Ctrl+O` | Abrir arquivo |
 | `Ctrl+S` / `Ctrl+Shift+S` | Salvar / Salvar Como (`.txt`, código, etc.) |

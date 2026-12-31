@@ -24,6 +24,14 @@ interface Particle {
   color: string;
 }
 
+interface StrikeLine {
+  x1: number;
+  x2: number;
+  y: number;
+  progress: number; // 0..1 sweep
+  life: number; // 1..0 fade
+}
+
 export const HandAnimationOverlay: React.FC<HandAnimationOverlayProps> = ({
   containerRef,
   latestEvent,
@@ -53,6 +61,8 @@ export const HandAnimationOverlay: React.FC<HandAnimationOverlayProps> = ({
     strokeDir: 1,
     liftTimer: 0,
     particles: [] as Particle[],
+    strikes: [] as StrikeLine[],
+    activeStrike: null as { x1: number; x2: number; y: number; startTime: number; duration: number } | null,
     intensity: 0,
     shakeX: 0,
     shakeY: 0,
@@ -116,6 +126,53 @@ export const HandAnimationOverlay: React.FC<HandAnimationOverlayProps> = ({
     const dramaMult =
       settings.dramaLevel === 'kira-max' ? 1.45 : settings.dramaLevel === 'normal' ? 1.0 : 0.45;
     s.intensity = Math.min(1, (latestEvent.wpm / 95) * dramaMult);
+
+    if (latestEvent.type === 'strike') {
+      s.tool = 'pen';
+      setActiveTool('pen');
+      const endLocalX = latestEvent.endX
+        ? Math.max(localX + 40, Math.min(rect.width - 20, latestEvent.endX - rect.left))
+        : Math.min(rect.width - 24, localX + 180);
+
+      s.currentX = localX;
+      s.currentY = localY;
+      s.targetX = endLocalX;
+      s.targetY = localY;
+      s.activeStrike = {
+        x1: localX,
+        x2: endLocalX,
+        y: localY,
+        startTime: now,
+        duration: 240,
+      };
+      s.strikes.push({
+        x1: localX,
+        x2: endLocalX,
+        y: localY,
+        progress: 0,
+        life: 1,
+      });
+
+      // Spawn crimson ink sparks along the strike line
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13;
+        const px = localX + (endLocalX - localX) * t;
+        s.particles.push({
+          kind: 'ink',
+          x: px,
+          y: localY + (Math.random() - 0.5) * 4,
+          vx: 1.5 + Math.random() * 2.5,
+          vy: (Math.random() - 0.5) * 3.2,
+          size: 1.8 + Math.random() * 2.4,
+          rotation: 0,
+          vRot: 0,
+          life: 1,
+          maxLife: 0.45 + Math.random() * 0.25,
+          color: '#d92638',
+        });
+      }
+      return;
+    }
 
     if (latestEvent.type === 'erase') {
       s.tool = 'eraser';
@@ -239,10 +296,21 @@ export const HandAnimationOverlay: React.FC<HandAnimationOverlayProps> = ({
         s.intensity = Math.max(0, s.intensity - dt * 0.6);
       }
 
-      // Smooth spring tracking toward cursor
-      const followRate = Math.min(1, dt * 24);
-      s.currentX += (s.targetX - s.currentX) * followRate;
-      s.currentY += (s.targetY - s.currentY) * followRate;
+      // Smooth spring tracking toward cursor (or sweeping across line during pen strike!)
+      if (s.activeStrike) {
+        const elapsed = now - s.activeStrike.startTime;
+        const t = Math.min(1, elapsed / s.activeStrike.duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        s.currentX = s.activeStrike.x1 + (s.activeStrike.x2 - s.activeStrike.x1) * eased;
+        s.currentY = s.activeStrike.y + Math.sin(t * Math.PI) * -3;
+        if (t >= 1) {
+          s.activeStrike = null;
+        }
+      } else {
+        const followRate = Math.min(1, dt * 24);
+        s.currentX += (s.targetX - s.currentX) * followRate;
+        s.currentY += (s.targetY - s.currentY) * followRate;
+      }
 
       // Compute pen writing stroke OR eraser scrubbing offset
       let animOffsetX = 0;
@@ -342,6 +410,29 @@ export const HandAnimationOverlay: React.FC<HandAnimationOverlayProps> = ({
             }
             ctx.restore();
           }
+
+          // 1.5 Dramatic Pen Strike-Through Slash Lines (when checking off tasks!)
+          const aliveStrikes: StrikeLine[] = [];
+          for (const st of s.strikes) {
+            st.progress = Math.min(1, st.progress + dt * 5.2);
+            if (st.progress >= 1) {
+              st.life -= dt * 1.4;
+            }
+            if (st.life <= 0) continue;
+            const curX2 = st.x1 + (st.x2 - st.x1) * st.progress;
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.92, st.life);
+            ctx.strokeStyle = '#d92638';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(st.x1, st.y);
+            ctx.lineTo(curX2, st.y - 1.5);
+            ctx.stroke();
+            ctx.restore();
+            aliveStrikes.push(st);
+          }
+          s.strikes = aliveStrikes;
 
           // 2. Update & Draw Particles (Ink, Eraser Crumbs, Dust, Rings)
           const alive: Particle[] = [];

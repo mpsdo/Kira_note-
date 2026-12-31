@@ -62,14 +62,21 @@ export interface AppSettings {
 }
 
 export interface ActionEvent {
-  type: 'write' | 'erase' | 'newline' | 'save';
+  type: 'write' | 'erase' | 'newline' | 'save' | 'strike';
   x: number;
   y: number;
+  endX?: number;
   char?: string;
   deletedText?: string;
   timestamp: number;
   combo: number;
   wpm: number;
+}
+
+export interface TaskStats {
+  total: number;
+  done: number;
+  preferredStyle: 'paren-arrow' | 'paren' | 'bracket' | 'md-bracket';
 }
 
 export interface CursorMetrics {

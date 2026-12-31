@@ -18,6 +18,8 @@ import { HandAnimationOverlay } from './components/HandAnimationOverlay';
 import { CinemaStage } from './components/CinemaStage';
 import { StatusBar } from './components/StatusBar';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SmartListBar } from './components/SmartListBar';
+import { computeTaskStats } from './extensions/smartLists';
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'kiranote-paper',
@@ -650,7 +652,9 @@ export default function App() {
 
       // Feed real-time intensity to dynamic music & sound effects
       soundEngine.setIntensity(Math.min(1, event.wpm / 90));
-      if (event.type === 'erase') {
+      if (event.type === 'strike') {
+        soundEngine.playPenStrike();
+      } else if (event.type === 'erase') {
         soundEngine.playEraserScrub();
       } else if (event.type === 'newline') {
         soundEngine.playNewline();
@@ -702,6 +706,11 @@ export default function App() {
   }, []);
 
   const showCinema = settings.handMode === 'cinema' || settings.handMode === 'both';
+  const isTextOrMd = activeTab?.language === 'plaintext' || activeTab?.language === 'markdown';
+  const taskStats =
+    activeTab && isTextOrMd
+      ? computeTaskStats(activeTab.content)
+      : { total: 0, done: 0, preferredStyle: 'paren-arrow' as const };
 
   return (
     <div
@@ -723,6 +732,7 @@ export default function App() {
         onSearch={() => editorRef.current?.openSearch()}
         onUndo={() => editorRef.current?.triggerUndo()}
         onRedo={() => editorRef.current?.triggerRedo()}
+        onToggleChecklist={() => editorRef.current?.toggleChecklist()}
         onUpdateSettings={updateSettings}
         onToggleSettingsDrawer={() => setSettingsOpen((v) => !v)}
         onWindowMinimize={() => api?.window.minimize()}
@@ -827,6 +837,15 @@ export default function App() {
             }}
             onCloseTab={handleCloseTab}
             onNewTab={createNewTab}
+          />
+
+          <SmartListBar
+            stats={taskStats}
+            onAddTask={() => editorRef.current?.addTask()}
+            onSortTasks={() => {
+              editorRef.current?.sortTasks();
+              showToast('Tarefas ordenadas: pendentes no topo!');
+            }}
           />
 
           <div ref={editorStageRef} className="dn-editor-stage">

@@ -295,6 +295,52 @@ class SoundEngine {
     src.start(now, Math.random() * 0.8, dur + 0.01);
   }
 
+  /** Dramatic pen slash sound when checking off / crossing out a task */
+  public playPenStrike() {
+    if (!this.sfxEnabled || this.sfxVolume <= 0.01) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const dur = 0.22;
+
+    // Fast sweeping ink-on-paper slash
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(3400, now);
+    filter.frequency.exponentialRampToValueAtTime(950, now + dur);
+    filter.Q.value = 2.2;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(this.sfxVolume * 0.42, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now, Math.random() * 0.6, dur + 0.02);
+
+    // Crisp confirming chime overtone
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(587.33, now + 0.04); // D5
+    osc.frequency.exponentialRampToValueAtTime(880.0, now + 0.16); // A5
+
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.001, now + 0.04);
+    cg.gain.linearRampToValueAtTime(this.sfxVolume * 0.09, now + 0.06);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    osc.connect(cg);
+    cg.connect(ctx.destination);
+    osc.start(now + 0.04);
+    osc.stop(now + 0.26);
+  }
+
   // ==================== INSTRUMENT SYNTH HELPERS ====================
 
   private playSynthNote(opts: {

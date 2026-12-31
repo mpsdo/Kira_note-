@@ -21,6 +21,14 @@ import {
   redo,
 } from '@codemirror/commands';
 import {
+  createSmartListsExtension,
+  computeTaskStats,
+  toggleSelectionAsChecklist,
+  sortTasksPendingFirst,
+  appendNewTask,
+  StrikeCallbackPayload,
+} from '../extensions/smartLists';
+import {
   foldGutter,
   indentOnInput,
   bracketMatching,
@@ -49,6 +57,9 @@ export interface CodeEditorHandle {
   openGotoLine: () => void;
   triggerUndo: () => void;
   triggerRedo: () => void;
+  toggleChecklist: () => void;
+  sortTasks: () => void;
+  addTask: () => void;
 }
 
 interface CodeEditorPaneProps {
@@ -71,6 +82,27 @@ export const CodeEditorPane = forwardRef<CodeEditorHandle, CodeEditorPaneProps>(
     const themeComp = useRef(new Compartment());
     const wrapComp = useRef(new Compartment());
     const gutterComp = useRef(new Compartment());
+    const smartListComp = useRef(new Compartment());
+
+    const smartListsEnabled = language === 'plaintext' || language === 'markdown';
+
+    const handleTaskStrike = (payload: StrikeCallbackPayload) => {
+      const view = viewRef.current;
+      const lineInfo = view ? getSurroundingLines(view.state) : { currentLine: '', prevLines: [] };
+      callbacksRef.current.onAction(
+        {
+          type: 'strike',
+          x: payload.x,
+          endX: payload.endX,
+          y: payload.y,
+          timestamp: performance.now(),
+          combo: cadenceRef.current.combo,
+          wpm: 45,
+        },
+        lineInfo.currentLine,
+        lineInfo.prevLines
+      );
+    };
 
     // Keep latest callbacks in refs to avoid stale closures in CodeMirror listeners
     const callbacksRef = useRef({ onChange, onAction, onMetricsChange });
@@ -232,6 +264,7 @@ export const CodeEditorPane = forwardRef<CodeEditorHandle, CodeEditorPaneProps>(
           ),
           wrapComp.current.of(settings.wordWrap ? EditorView.lineWrapping : []),
           langComp.current.of(getLanguageExtension(language)),
+          smartListComp.current.of(createSmartListsExtension(smartListsEnabled, handleTaskStrike)),
           themeComp.current.of(
             createEditorTheme(settings.theme, settings.fontFamily, settings.fontSize)
           ),
@@ -264,11 +297,20 @@ export const CodeEditorPane = forwardRef<CodeEditorHandle, CodeEditorPaneProps>(
       }
     }, [content]);
 
-    // Hot-update language
+    // Hot-update language & Smart Lists availability
     useEffect(() => {
       viewRef.current?.dispatch({
-        effects: langComp.current.reconfigure(getLanguageExtension(language)),
+        effects: [
+          langComp.current.reconfigure(getLanguageExtension(language)),
+          smartListComp.current.reconfigure(
+            createSmartListsExtension(
+              language === 'plaintext' || language === 'markdown',
+              handleTaskStrike
+            )
+          ),
+        ],
       });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
     // Hot-update theme & font
@@ -317,6 +359,19 @@ export const CodeEditorPane = forwardRef<CodeEditorHandle, CodeEditorPaneProps>(
       },
       triggerRedo: () => {
         if (viewRef.current) redo(viewRef.current);
+      },
+      toggleChecklist: () => {
+        if (!viewRef.current) return;
+        const stats = computeTaskStats(viewRef.current.state.doc.toString());
+        toggleSelectionAsChecklist(viewRef.current, stats.preferredStyle);
+      },
+      sortTasks: () => {
+        if (viewRef.current) sortTasksPendingFirst(viewRef.current);
+      },
+      addTask: () => {
+        if (!viewRef.current) return;
+        const stats = computeTaskStats(viewRef.current.state.doc.toString());
+        appendNewTask(viewRef.current, stats.preferredStyle);
       },
     }));
 

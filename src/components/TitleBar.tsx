@@ -22,6 +22,7 @@ import {
   X,
   Feather,
   Clapperboard,
+  ListChecks,
 } from 'lucide-react';
 import { AppSettings, HandDisplayMode, MusicTrackId, ThemeId } from '../types';
 import { MUSIC_TRACKS } from '../audio/soundEngine';
@@ -40,6 +41,7 @@ interface TitleBarProps {
   onSearch: () => void;
   onUndo: () => void;
   onRedo: () => void;
+  onToggleChecklist: () => void;
   onUpdateSettings: (partial: Partial<AppSettings>) => void;
   onToggleSettingsDrawer: () => void;
   onWindowMinimize: () => void;
@@ -74,6 +76,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   onSearch,
   onUndo,
   onRedo,
+  onToggleChecklist,
   onUpdateSettings,
   onToggleSettingsDrawer,
   onWindowMinimize,
@@ -154,6 +157,13 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           </button>
           <button className="dn-tb-btn" onClick={onSearch} title="Localizar e Substituir (Ctrl+F)">
             <Search size={15} />
+          </button>
+          <button
+            className="dn-tb-btn"
+            onClick={onToggleChecklist}
+            title="Lista Inteligente — Transformar linha/seleção em tarefas (Ctrl+Shift+L)"
+          >
+            <ListChecks size={15} />
           </button>
           <button
             className={`dn-tb-btn ${settings.wordWrap ? 'active' : ''}`}
