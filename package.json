@@ -1,6 +1,6 @@
 {
   "name": "kira-note-plus-plus",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": "mpsdo <mpsdo@yahoo.com.br>",
   "homepage": "https://github.com/mpsdo/Kira_note-",
   "description": "Kira Note++ — Editor estilo Notepad++ com animacao de escrita anime, borrachinha animada e suporte completo a codigo",
@@ -17,7 +17,8 @@
   },
   "build": {
     "appId": "com.kiranote.plusplus",
-    "productName": "Kira Note++",
+    "productName": "Kira Note",
+    "executableName": "kira-note",
     "directories": {
       "output": "release"
     },
