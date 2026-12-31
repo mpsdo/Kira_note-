@@ -57,6 +57,8 @@ curl -fsSL https://raw.githubusercontent.com/mpsdo/Kira_note-/main/scripts/insta
   - Realce de sintaxe para +15 linguagens, dobra de código, autocompletar, Localizar/Substituir (`Ctrl+F`), Ir para Linha (`Ctrl+G`) e Word Wrap (`Alt+Z`).
 - **Fontes do Jogo + Todas as Fontes do Sistema:**
   - Fonte padrão em estilo caderno manuscrito (`Kira Caderno`) + presets + detecção automática de todas as fontes instaladas no **Windows** e no **Linux**.
+- **Atualização Automática Integrada:**
+  - O programa verifica automaticamente novas versões no GitHub e exibe um botão **"Atualizar"** direto na barra superior — no Windows e no Linux (AppImage) ele baixa, atualiza sozinho e reabre na versão nova mantendo suas abas e notas intactas!
 - **4 Trilhas Musicais Offline (reativas à sua digitação):**
   1. **Tensão do Caderno** *(Suspense dramático estilo thriller anime)*
   2. **Lo-Fi Chuva de Tóquio** *(Rhodes jazz + chuva na janela)*

@@ -38,6 +38,16 @@ contextBridge.exposeInMainWorld('kiraNoteAPI', {
   fonts: {
     listSystemFonts: () => ipcRenderer.invoke('fonts:listSystemFonts'),
   },
+  updater: {
+    getVersion: () => ipcRenderer.invoke('updater:getVersion'),
+    check: () => ipcRenderer.invoke('updater:check'),
+    downloadAndInstall: () => ipcRenderer.invoke('updater:downloadAndInstall'),
+    onProgress: (cb) => {
+      const listener = (_e, data) => cb(data);
+      ipcRenderer.on('updater:progress', listener);
+      return () => ipcRenderer.removeListener('updater:progress', listener);
+    },
+  },
   session: {
     load: () => ipcRenderer.invoke('session:load'),
     save: (data) => ipcRenderer.invoke('session:save', data),

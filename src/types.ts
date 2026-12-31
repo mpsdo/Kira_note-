@@ -165,6 +165,31 @@ export interface KiraNoteAPI {
   fonts?: {
     listSystemFonts: () => Promise<{ ok: boolean; fonts: string[] }>;
   };
+  updater?: {
+    getVersion: () => Promise<{ version: string; isPackaged: boolean }>;
+    check: () => Promise<{
+      ok: boolean;
+      currentVersion: string;
+      latestVersion?: string;
+      hasUpdate: boolean;
+      releaseUrl?: string;
+      downloadUrl?: string | null;
+      error?: string;
+    }>;
+    downloadAndInstall: () => Promise<{
+      ok: boolean;
+      mode?: string;
+      filePath?: string;
+      error?: string;
+    }>;
+    onProgress: (
+      cb: (data: {
+        stage: 'downloading' | 'installing' | 'done' | 'error';
+        percent: number;
+        error?: string;
+      }) => void
+    ) => () => void;
+  };
   session: {
     load: () => Promise<{ ok: boolean; data: SessionData | null; error?: string }>;
     save: (data: SessionData) => Promise<{ ok: boolean; error?: string }>;

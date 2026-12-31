@@ -10,7 +10,7 @@ import {
 import { detectLanguageFromFilename } from './utils/languages';
 import { FALLBACK_SYSTEM_FONTS } from './utils/fonts';
 import { soundEngine } from './audio/soundEngine';
-import { TitleBar } from './components/TitleBar';
+import { TitleBar, UpdateUIState } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { CodeEditorHandle, CodeEditorPane } from './components/CodeEditorPane';
@@ -104,6 +104,15 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [booted, setBooted] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateUIState>({
+    currentVersion: '1.2.0',
+    latestVersion: null,
+    hasUpdate: false,
+    checking: false,
+    stage: 'idle',
+    percent: 0,
+    error: null,
+  });
 
   // Live animation & metrics state
   const [latestEvent, setLatestEvent] = useState<ActionEvent | null>(null);
@@ -151,7 +160,7 @@ export default function App() {
     settings.musicVolume,
   ]);
 
-  // Load all installed Windows system fonts
+  // Load all installed system fonts
   useEffect(() => {
     if (!api?.fonts) return;
     api.fonts
@@ -163,6 +172,82 @@ export default function App() {
       })
       .catch(() => {});
   }, [api]);
+
+  const checkForUpdates = useCallback(
+    async (silent = false) => {
+      if (!api?.updater) return;
+      setUpdateState((s) => ({ ...s, checking: true, error: null }));
+      const res = await api.updater.check();
+      setUpdateState((s) => ({
+        ...s,
+        checking: false,
+        currentVersion: res.currentVersion || s.currentVersion,
+        latestVersion: res.latestVersion ?? s.latestVersion,
+        hasUpdate: !!res.hasUpdate,
+        error: res.ok ? null : (res.error ?? 'Erro ao verificar atualizações'),
+      }));
+      if (res.ok && res.hasUpdate) {
+        showToast(`Nova versão v${res.latestVersion} disponível! Clique em "Atualizar" no topo.`);
+      } else if (!silent) {
+        showToast(
+          res.ok
+            ? `Você já está na versão mais recente (v${res.currentVersion})!`
+            : `Não foi possível verificar: ${res.error ?? 'sem conexão'}`
+        );
+      }
+    },
+    [api, showToast]
+  );
+
+  const handleInstallUpdate = useCallback(async () => {
+    if (!api?.updater) return;
+    setUpdateState((s) => ({ ...s, stage: 'downloading', percent: 0, error: null }));
+    showToast('Baixando atualização do Kira Note++...');
+    const res = await api.updater.downloadAndInstall();
+    if (!res.ok) {
+      setUpdateState((s) => ({
+        ...s,
+        stage: 'error',
+        error: res.error ?? 'Erro ao baixar atualização',
+      }));
+      showToast(`Erro na atualização: ${res.error ?? 'tente novamente'}`);
+      return;
+    }
+    if (res.mode === 'downloaded-deb') {
+      setUpdateState((s) => ({ ...s, stage: 'done', percent: 100 }));
+      showToast('Pacote .deb baixado na pasta Downloads!');
+    } else if (res.mode === 'installer-opened') {
+      setUpdateState((s) => ({ ...s, stage: 'done', percent: 100 }));
+      showToast('Instalador aberto! Conclua a atualização na janela.');
+    }
+  }, [api, showToast]);
+
+  // Listen to updater download progress & auto-check 3.5s after launch
+  useEffect(() => {
+    if (!api?.updater) return;
+    api.updater
+      .getVersion()
+      .then((v) => setUpdateState((s) => ({ ...s, currentVersion: v.version })))
+      .catch(() => {});
+
+    const unsub = api.updater.onProgress((p) => {
+      setUpdateState((s) => ({
+        ...s,
+        stage: p.stage,
+        percent: p.percent,
+        error: p.error ?? s.error,
+      }));
+    });
+
+    const timer = window.setTimeout(() => {
+      checkForUpdates(true);
+    }, 3500);
+
+    return () => {
+      unsub();
+      clearTimeout(timer);
+    };
+  }, [api, checkForUpdates]);
 
   // Listen to Electron window maximize state
   useEffect(() => {
@@ -724,6 +809,8 @@ export default function App() {
         isElectron={isElectron}
         hasDirtyTabs={tabs.some((t) => t.isDirty)}
         activeTabDirty={!!activeTab?.isDirty}
+        updateState={updateState}
+        onInstallUpdate={handleInstallUpdate}
         onNewTab={createNewTab}
         onOpenFile={handleOpenFileDialog}
         onSave={() => handleSave()}
@@ -923,6 +1010,9 @@ export default function App() {
         open={settingsOpen}
         settings={settings}
         systemFonts={systemFonts}
+        updateState={updateState}
+        onCheckUpdate={() => checkForUpdates(false)}
+        onInstallUpdate={handleInstallUpdate}
         onUpdate={updateSettings}
         onReset={() => setSettings(DEFAULT_SETTINGS)}
         onClose={() => setSettingsOpen(false)}

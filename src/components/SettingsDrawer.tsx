@@ -1,13 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { X, RotateCcw, Search, Music } from 'lucide-react';
+import { X, RotateCcw, Search, Music, RefreshCw, ArrowUpCircle } from 'lucide-react';
 import { AppSettings, DramaLevel, HandDisplayMode, MusicTrackId, ThemeId } from '../types';
 import { BUILTIN_FONTS, resolveFontSpec } from '../utils/fonts';
 import { MUSIC_TRACKS } from '../audio/soundEngine';
+import { UpdateUIState } from './TitleBar';
 
 interface SettingsDrawerProps {
   open: boolean;
   settings: AppSettings;
   systemFonts: string[];
+  updateState: UpdateUIState;
+  onCheckUpdate: () => void;
+  onInstallUpdate: () => void;
   onUpdate: (partial: Partial<AppSettings>) => void;
   onReset: () => void;
   onClose: () => void;
@@ -17,6 +21,9 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   open,
   settings,
   systemFonts,
+  updateState,
+  onCheckUpdate,
+  onInstallUpdate,
   onUpdate,
   onReset,
   onClose,
@@ -324,6 +331,55 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 onChange={(e) => onUpdate({ musicVolume: parseFloat(e.target.value) })}
               />
             </label>
+          </section>
+
+          {/* Atualizações */}
+          <section className="dn-setting-group">
+            <h4>Atualizações do Kira Note++</h4>
+            <div className="dn-update-card">
+              <div className="dn-update-card-row">
+                <div>
+                  <strong>Versão instalada: v{updateState.currentVersion}</strong>
+                  <p className="dn-update-sub">
+                    {updateState.checking
+                      ? 'Verificando no GitHub...'
+                      : updateState.hasUpdate
+                        ? `Nova versão v${updateState.latestVersion} disponível!`
+                        : updateState.error
+                          ? updateState.error
+                          : updateState.latestVersion
+                            ? 'Você já está na versão mais recente!'
+                            : 'Clique para verificar novas atualizações.'}
+                  </p>
+                </div>
+              </div>
+              <div className="dn-update-card-actions">
+                <button
+                  className="dn-reset-btn"
+                  disabled={updateState.checking || updateState.stage === 'downloading'}
+                  onClick={onCheckUpdate}
+                >
+                  <RefreshCw size={13} className={updateState.checking ? 'dn-spin' : ''} />
+                  <span>{updateState.checking ? 'Verificando...' : 'Verificar Agora'}</span>
+                </button>
+                {updateState.hasUpdate && (
+                  <button
+                    className="dn-done-btn"
+                    disabled={updateState.stage === 'downloading' || updateState.stage === 'installing'}
+                    onClick={onInstallUpdate}
+                  >
+                    <ArrowUpCircle size={14} />
+                    <span>
+                      {updateState.stage === 'downloading'
+                        ? `Baixando ${updateState.percent}%`
+                        : updateState.stage === 'installing'
+                          ? 'Atualizando...'
+                          : `Atualizar para v${updateState.latestVersion}`}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
           </section>
         </div>
 

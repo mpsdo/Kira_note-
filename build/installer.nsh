@@ -59,16 +59,15 @@ Var CreateDesktopShortcutState
 !macroend
 
 !macro customUnInstall
-  # Remove atalho da Area de Trabalho (inclusive se fixado)
-  WinShell::UninstShortcut "$DESKTOP\Kira Note++.lnk"
-  Delete "$DESKTOP\Kira Note++.lnk"
-
-  # Remove cache local/updater do aplicativo
-  RMDir /r "$LOCALAPPDATA\kira-note-plus-plus-updater"
-  RMDir /r "$LOCALAPPDATA\Programs\kira-note-plus-plus"
-
-  # Pergunta opcionalmente sobre as notas pessoais em Documentos\KiraNote++
+  # Durante atualizacao silenciosa (/S ou --updated), preserva o atalho da Area de Trabalho
   ${IfNot} ${Silent}
+    WinShell::UninstShortcut "$DESKTOP\Kira Note++.lnk"
+    Delete "$DESKTOP\Kira Note++.lnk"
+
+    # Remove cache local/updater do aplicativo
+    RMDir /r "$LOCALAPPDATA\kira-note-plus-plus-updater"
+
+    # Pergunta opcionalmente sobre as notas pessoais em Documentos\KiraNote++
     IfFileExists "$DOCUMENTS\KiraNote++\*.*" 0 +3
       MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Deseja tambem apagar suas notas pessoais salvas na pasta Documentos\KiraNote++?$\r$\n$\r$\n(Escolha NAO para manter seus arquivos .txt e codigos intactos.)" IDNO +2
       RMDir /r "$DOCUMENTS\KiraNote++"

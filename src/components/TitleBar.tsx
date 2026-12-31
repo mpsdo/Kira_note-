@@ -23,9 +23,21 @@ import {
   Feather,
   Clapperboard,
   ListChecks,
+  ArrowUpCircle,
+  Loader2,
 } from 'lucide-react';
 import { AppSettings, HandDisplayMode, MusicTrackId, ThemeId } from '../types';
 import { MUSIC_TRACKS } from '../audio/soundEngine';
+
+export interface UpdateUIState {
+  currentVersion: string;
+  latestVersion: string | null;
+  hasUpdate: boolean;
+  checking: boolean;
+  stage: 'idle' | 'downloading' | 'installing' | 'done' | 'error';
+  percent: number;
+  error: string | null;
+}
 
 interface TitleBarProps {
   settings: AppSettings;
@@ -33,6 +45,8 @@ interface TitleBarProps {
   isElectron: boolean;
   hasDirtyTabs: boolean;
   activeTabDirty: boolean;
+  updateState: UpdateUIState;
+  onInstallUpdate: () => void;
   onNewTab: () => void;
   onOpenFile: () => void;
   onSave: () => void;
@@ -68,6 +82,8 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   isElectron,
   hasDirtyTabs,
   activeTabDirty,
+  updateState,
+  onInstallUpdate,
   onNewTab,
   onOpenFile,
   onSave,
@@ -179,6 +195,32 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       <div className="dn-titlebar-drag" onDoubleClick={onWindowMaximize} />
 
       <div className="dn-titlebar-right">
+        {updateState.hasUpdate && (
+          <button
+            className={`dn-update-btn ${updateState.stage === 'downloading' || updateState.stage === 'installing' ? 'busy' : ''}`}
+            disabled={updateState.stage === 'downloading' || updateState.stage === 'installing'}
+            onClick={onInstallUpdate}
+            title={`Nova versão v${updateState.latestVersion} disponível! Clique para atualizar automaticamente sem precisar reinstalar manualmente.`}
+          >
+            {updateState.stage === 'downloading' ? (
+              <>
+                <Loader2 size={13} className="dn-spin" />
+                <span>Baixando {updateState.percent}%</span>
+              </>
+            ) : updateState.stage === 'installing' ? (
+              <>
+                <Loader2 size={13} className="dn-spin" />
+                <span>Atualizando...</span>
+              </>
+            ) : (
+              <>
+                <ArrowUpCircle size={13} />
+                <span>Atualizar v{updateState.latestVersion}</span>
+              </>
+            )}
+          </button>
+        )}
+
         <button
           className={`dn-chip-btn ${settings.handMode !== 'off' ? 'active' : ''}`}
           onClick={cycleHandMode}

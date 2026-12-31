@@ -2,7 +2,10 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { execFile } = require('child_process');
+const https = require('https');
+const { execFile, spawn } = require('child_process');
+
+const GITHUB_REPO = 'mpsdo/Kira_note-';
 
 const isDev = !app.isPackaged && process.env.NODE_ENV !== 'production' && !fs.existsSync(path.join(__dirname, '..', 'dist', 'index.html'));
 
@@ -427,4 +430,220 @@ ipcMain.handle('fonts:listSystemFonts', async () => {
   }
 
   return { ok: true, fonts: [] };
+});
+
+// ==================== BUILT-IN AUTO-UPDATER (GitHub Releases, zero API rate limits) ====================
+
+function parseSemver(ver) {
+  const clean = String(ver || '0.0.0').replace(/^v/i, '').split('-')[0];
+  return clean.split('.').map((n) => parseInt(n, 10) || 0);
+}
+
+function isNewerVersion(latest, current) {
+  const a = parseSemver(latest);
+  const b = parseSemver(current);
+  for (let i = 0; i < 3; i++) {
+    const va = a[i] || 0;
+    const vb = b[i] || 0;
+    if (va > vb) return true;
+    if (va < vb) return false;
+  }
+  return false;
+}
+
+function fetchLatestReleaseTag() {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: 'github.com',
+        path: `/${GITHUB_REPO}/releases/latest`,
+        method: 'HEAD',
+        headers: { 'User-Agent': 'KiraNotePlusPlus-Updater' },
+        timeout: 10000,
+      },
+      (res) => {
+        const loc = res.headers.location || '';
+        const m = /\/releases\/tag\/(v?[\d.]+)/i.exec(loc);
+        if (m) {
+          resolve(m[1].replace(/^v/i, ''));
+        } else {
+          reject(new Error('Nenhuma release encontrada no GitHub ainda.'));
+        }
+      }
+    );
+    req.on('error', reject);
+    req.on('timeout', () => {
+      req.destroy(new Error('Tempo limite esgotado ao verificar atualizações.'));
+    });
+    req.end();
+  });
+}
+
+function downloadFileWithProgress(url, destPath, onProgress, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirects > 8) {
+      reject(new Error('Muitos redirecionamentos durante o download.'));
+      return;
+    }
+    const req = https.get(
+      url,
+      {
+        headers: { 'User-Agent': 'KiraNotePlusPlus-Updater' },
+        timeout: 30000,
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          downloadFileWithProgress(res.headers.location, destPath, onProgress, redirects + 1)
+            .then(resolve)
+            .catch(reject);
+          return;
+        }
+        if (res.statusCode !== 200) {
+          res.resume();
+          reject(new Error(`Falha ao baixar atualização (HTTP ${res.statusCode}).`));
+          return;
+        }
+
+        const total = parseInt(res.headers['content-length'] || '0', 10);
+        let received = 0;
+        let lastPct = -1;
+
+        const out = fs.createWriteStream(destPath);
+        res.on('data', (chunk) => {
+          received += chunk.length;
+          if (total > 0) {
+            const pct = Math.min(100, Math.round((received / total) * 100));
+            if (pct !== lastPct) {
+              lastPct = pct;
+              onProgress(pct, received, total);
+            }
+          }
+        });
+
+        res.pipe(out);
+        out.on('finish', () => {
+          out.close(() => resolve(destPath));
+        });
+        out.on('error', (err) => {
+          fs.unlink(destPath, () => {});
+          reject(err);
+        });
+      }
+    );
+    req.on('error', reject);
+    req.on('timeout', () => {
+      req.destroy(new Error('Tempo limite esgotado durante o download.'));
+    });
+  });
+}
+
+ipcMain.handle('updater:getVersion', () => {
+  return { version: app.getVersion(), isPackaged: app.isPackaged };
+});
+
+ipcMain.handle('updater:check', async () => {
+  const currentVersion = app.getVersion();
+  try {
+    const latestVersion = await fetchLatestReleaseTag();
+    const hasUpdate = isNewerVersion(latestVersion, currentVersion);
+    const assetName =
+      process.platform === 'win32'
+        ? 'KiraNote-Setup.exe'
+        : process.platform === 'linux'
+          ? 'KiraNote-Linux.AppImage'
+          : null;
+    return {
+      ok: true,
+      currentVersion,
+      latestVersion,
+      hasUpdate,
+      releaseUrl: `https://github.com/${GITHUB_REPO}/releases/tag/v${latestVersion}`,
+      downloadUrl: assetName
+        ? `https://github.com/${GITHUB_REPO}/releases/latest/download/${assetName}`
+        : null,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      currentVersion,
+      hasUpdate: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+});
+
+ipcMain.handle('updater:downloadAndInstall', async () => {
+  const sendProgress = (payload) => {
+    mainWindow?.webContents.send('updater:progress', payload);
+  };
+
+  try {
+    const latestVersion = await fetchLatestReleaseTag();
+
+    if (process.platform === 'win32') {
+      const url = `https://github.com/${GITHUB_REPO}/releases/latest/download/KiraNote-Setup.exe`;
+      const installerPath = path.join(os.tmpdir(), `KiraNote-Setup-v${latestVersion}.exe`);
+
+      sendProgress({ stage: 'downloading', percent: 0 });
+      await downloadFileWithProgress(url, installerPath, (percent) => {
+        sendProgress({ stage: 'downloading', percent });
+      });
+
+      sendProgress({ stage: 'installing', percent: 100 });
+
+      if (app.isPackaged) {
+        // Silent in-place update + automatic relaunch of the updated Kira Note++!
+        const exePath = process.execPath;
+        const psScript = `Start-Sleep -Milliseconds 700; Start-Process -FilePath '${installerPath.replace(/'/g, "''")}' -ArgumentList '/S' -Wait; Start-Sleep -Milliseconds 400; if (Test-Path '${exePath.replace(/'/g, "''")}') { Start-Process -FilePath '${exePath.replace(/'/g, "''")}' }`;
+        const child = spawn(
+          'powershell.exe',
+          ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', psScript],
+          { detached: true, stdio: 'ignore' }
+        );
+        child.unref();
+        setTimeout(() => app.quit(), 350);
+      } else {
+        // Dev mode: launch the installer normally so user can run it
+        const child = spawn(installerPath, [], { detached: true, stdio: 'ignore' });
+        child.unref();
+      }
+      return { ok: true, mode: app.isPackaged ? 'silent-relaunch' : 'installer-opened' };
+    }
+
+    if (process.platform === 'linux') {
+      const currentAppImage = process.env.APPIMAGE;
+      if (currentAppImage) {
+        const url = `https://github.com/${GITHUB_REPO}/releases/latest/download/KiraNote-Linux.AppImage`;
+        const tempPath = `${currentAppImage}.update`;
+        sendProgress({ stage: 'downloading', percent: 0 });
+        await downloadFileWithProgress(url, tempPath, (percent) => {
+          sendProgress({ stage: 'downloading', percent });
+        });
+        sendProgress({ stage: 'installing', percent: 100 });
+        fs.chmodSync(tempPath, 0o755);
+        fs.renameSync(tempPath, currentAppImage);
+        app.relaunch({ execPath: currentAppImage });
+        setTimeout(() => app.exit(0), 300);
+        return { ok: true, mode: 'appimage-relaunch' };
+      } else {
+        // Installed via .deb or source -> download .deb into Downloads & open release
+        const url = `https://github.com/${GITHUB_REPO}/releases/latest/download/KiraNote-Linux.deb`;
+        const dest = path.join(app.getPath('downloads'), `KiraNote-Linux-v${latestVersion}.deb`);
+        sendProgress({ stage: 'downloading', percent: 0 });
+        await downloadFileWithProgress(url, dest, (percent) => {
+          sendProgress({ stage: 'downloading', percent });
+        });
+        sendProgress({ stage: 'done', percent: 100 });
+        shell.showItemInFolder(dest);
+        return { ok: true, mode: 'downloaded-deb', filePath: dest };
+      }
+    }
+
+    shell.openExternal(`https://github.com/${GITHUB_REPO}/releases/latest`);
+    return { ok: true, mode: 'opened-browser' };
+  } catch (err) {
+    sendProgress({ stage: 'error', percent: 0, error: String(err) });
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
 });
