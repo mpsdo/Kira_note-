@@ -253,9 +253,9 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             </label>
           </section>
 
-          {/* Áudio & 4 Músicas */}
+          {/* Áudio & 5 Músicas (4 Offline + Lofi Girl Live) */}
           <section className="dn-setting-group">
-            <h4>Efeitos Sonoros & 4 Trilhas Musicais</h4>
+            <h4>Efeitos Sonoros, 4 Trilhas & Lofi Girl 24h</h4>
 
             <label className="dn-toggle-field">
               <span>Som de Caneta, Borrachinha & Selo</span>

@@ -19,6 +19,7 @@ import { CinemaStage } from './components/CinemaStage';
 import { StatusBar } from './components/StatusBar';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { SmartListBar } from './components/SmartListBar';
+import { LofiGirlPlayer } from './components/LofiGirlPlayer';
 import { computeTaskStats } from './extensions/smartLists';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -981,6 +982,12 @@ export default function App() {
                   handMode: settings.handMode === 'both' ? 'cursor' : 'off',
                 })
               }
+            />
+
+            <LofiGirlPlayer
+              active={settings.musicEnabled && settings.musicTrack === 'lofi-girl-live'}
+              volume={settings.musicVolume}
+              onStop={() => updateSettings({ musicEnabled: false })}
             />
 
             {toast && <div className="dn-toast">{toast}</div>}

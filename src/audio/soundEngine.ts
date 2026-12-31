@@ -5,9 +5,17 @@ export interface MusicTrackOption {
   label: string;
   shortLabel: string;
   description: string;
+  isLive?: boolean;
 }
 
 export const MUSIC_TRACKS: MusicTrackOption[] = [
+  {
+    id: 'lofi-girl-live',
+    label: 'Lofi Girl — Rádio 24h (YouTube)',
+    shortLabel: 'Lofi Girl (Live)',
+    description: 'A famosa rádio oficial Lofi Girl ao vivo do YouTube — beats to relax/study to (requer internet)',
+    isLive: true,
+  },
   {
     id: 'kira-suspense',
     label: 'Tensão do Caderno',
@@ -104,17 +112,20 @@ class SoundEngine {
     this.musicTrack = opts.musicTrack;
     this.musicVolume = opts.musicVolume;
 
+    const shouldPlayProcedural = this.musicEnabled && this.musicTrack !== 'lofi-girl-live';
+    const wasPlayingProcedural = prevMusic && prevTrack !== 'lofi-girl-live';
+
     if (this.musicMaster && this.ctx) {
       this.musicMaster.gain.setTargetAtTime(
-        this.musicEnabled ? this.musicVolume * 0.55 : 0,
+        shouldPlayProcedural ? this.musicVolume * 0.55 : 0,
         this.ctx.currentTime,
         0.15
       );
     }
 
-    if (this.musicEnabled && (!prevMusic || prevTrack !== this.musicTrack)) {
+    if (shouldPlayProcedural && (!wasPlayingProcedural || prevTrack !== this.musicTrack)) {
       this.startMusic();
-    } else if (!this.musicEnabled && prevMusic) {
+    } else if (!shouldPlayProcedural && wasPlayingProcedural) {
       this.stopMusic();
     }
   }

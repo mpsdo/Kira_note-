@@ -59,11 +59,12 @@ curl -fsSL https://raw.githubusercontent.com/mpsdo/Kira_note-/main/scripts/insta
   - Fonte padrão em estilo caderno manuscrito (`Kira Caderno`) + presets + detecção automática de todas as fontes instaladas no **Windows** e no **Linux**.
 - **Atualização Automática Integrada:**
   - O programa verifica automaticamente novas versões no GitHub e exibe um botão **"Atualizar"** direto na barra superior — no Windows e no Linux (AppImage) ele baixa, atualiza sozinho e reabre na versão nova mantendo suas abas e notas intactas!
-- **4 Trilhas Musicais Offline (reativas à sua digitação):**
-  1. **Tensão do Caderno** *(Suspense dramático estilo thriller anime)*
-  2. **Lo-Fi Chuva de Tóquio** *(Rhodes jazz + chuva na janela)*
-  3. **Cyber Código** *(Synthwave retrô 80s para programar)*
-  4. **Noturno Gótico** *(Piano solo cinematográfico & cordas)*
+- **Trilhas Musicais & Rádio Lofi Girl 24h:**
+  1. **Lofi Girl — Rádio 24h (YouTube Ao Vivo)** *(com controle de volume e mini-vídeo opcional no canto da tela!)*
+  2. **Tensão do Caderno** *(Suspense dramático estilo thriller anime — offline)*
+  3. **Lo-Fi Chuva de Tóquio** *(Rhodes jazz + chuva na janela — offline)*
+  4. **Cyber Código** *(Synthwave retrô 80s para programar — offline)*
+  5. **Noturno Gótico** *(Piano solo cinematográfico & cordas — offline)*
 
 ---
 

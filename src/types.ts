@@ -4,7 +4,12 @@ export type HandDisplayMode = 'cursor' | 'cinema' | 'both' | 'off';
 
 export type DramaLevel = 'subtle' | 'normal' | 'kira-max';
 
-export type MusicTrackId = 'kira-suspense' | 'lofi-rain' | 'synthwave-code' | 'piano-nocturne';
+export type MusicTrackId =
+  | 'kira-suspense'
+  | 'lofi-rain'
+  | 'synthwave-code'
+  | 'piano-nocturne'
+  | 'lofi-girl-live';
 
 export type LanguageId =
   | 'plaintext'

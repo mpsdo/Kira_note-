@@ -1,9 +1,11 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const https = require('https');
 const { execFile, spawn } = require('child_process');
+
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const GITHUB_REPO = 'mpsdo/Kira_note-';
 
@@ -123,6 +125,18 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // Ensure YouTube live radio embeds (Lofi Girl) receive a valid Referer when running from file://
+  session.defaultSession.webRequest.onBeforeSendHeaders(
+    { urls: ['https://*.youtube.com/*', 'https://*.youtube-nocookie.com/*', 'https://*.googlevideo.com/*'] },
+    (details, callback) => {
+      const headers = { ...details.requestHeaders };
+      if (!headers.Referer || headers.Referer.startsWith('file://')) {
+        headers.Referer = 'https://www.youtube.com/';
+      }
+      callback({ requestHeaders: headers });
+    }
+  );
+
   createWindow();
 
   app.on('activate', () => {
